@@ -10,20 +10,28 @@ async function insertNews(data) {
 }
 
 async function getNews(page, limit) {
-  const offset = (page - 1) * limit;
+  const pageNum = Number(page) || 1;
+  const limitNum = Number(limit) || 10;
+  const offset = (pageNum - 1) * limitNum;
 
-  const [rows] = await db.execute(
-    `SELECT * FROM news
-     ORDER BY created_at DESC
-     LIMIT ? OFFSET ?`,
-    [limit, offset]
+  const [rows] = await db.query(
+    `
+    SELECT *
+    FROM news
+    ORDER BY created_at DESC
+    LIMIT ? OFFSET ?
+    `,
+    [limitNum, offset]
   );
 
-  const [[count]] = await db.execute(
+  const [[count]] = await db.query(
     `SELECT COUNT(*) AS total FROM news`
   );
 
-  return { rows, total: count.total };
+  return {
+    rows,
+    total: count.total,
+  };
 }
 
 module.exports = { insertNews, getNews };

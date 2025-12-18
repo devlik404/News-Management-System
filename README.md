@@ -13,20 +13,23 @@ Client → API → Elasticsearch (search)
 API → RabbitMQ → Worker → Elasticsearch
 
 ## ENDPOINT 
+GET /health  > Testing for connection
+
+POST /api/news 
+{
+"title": "Breaking News docker",
+"content": "Testing end to end API integration",
+"author": "Malik Fajar",
+"source": "docker"
+}
+
 GET /api/news?page=1&limit=10
 
-GET /api/search?q=bitcoin
+GET /api/search?q=docker
 
-## Request 
-{
-  "title": "contoh",
-  "content": "contoh...",
-  "author": "Admin",
-  "source": "contoh"
-}
 
 ## Cara Menjalankan
 ```bash
 git clone <repo>
-cd mini-news-system
+cd news-management-system
 docker compose up --build

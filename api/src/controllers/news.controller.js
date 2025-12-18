@@ -4,7 +4,11 @@ const { searchNews } = require("../services/elasticsearch.service");
 
 exports.search = async (req, res) => {
   const q = req.query.q;
-  if (!q) return res.json([]);
+  if (!q){
+    return res.status(400).json({
+    message: "query parameter 'q' is required"
+  });
+  }
 
   const data = await searchNews(q);
   res.json(data);
@@ -48,15 +52,20 @@ exports.createNews = async (req, res) => {
 };
 
 exports.getNews = async (req, res) => {
-  const page = parseInt(req.query.page || 1);
-  const limit = parseInt(req.query.limit || 10);
+  try {
+    const page = req.query.page;
+    const limit = req.query.limit;
 
-  const { rows, total } = await repo.getNews(page, limit);
+    const result = await repo.getNews(page, limit);
 
-  res.json({
-    page,
-    limit,
-    total,
-    data: rows,
-  });
+    res.json({
+      page: Number(page) || 1,
+      limit: Number(limit) || 10,
+      total: result.total,
+      data: result.rows,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message });
+  }
 };
